@@ -105,6 +105,13 @@
     <label>이름
       <input type="text" name="name" placeholder="예: 홍길동" required>
     </label>
+    <label>과정명
+  <input type="text" name="course" placeholder="예: 전기기능사">
+</label>
+
+<label>전화번호
+  <input type="tel" name="phone" placeholder="예: 010-0000-0000">
+</label>
     <label>상담내용
       <textarea name="note" rows="4" required></textarea>
     </label>
@@ -113,12 +120,29 @@
   </form>
 
   <h2>저장한 기록</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 16px;">
+  <label style="flex: 1 1 200px;">이름 검색
+    <input type="search" id="name-search" placeholder="이름을 입력해 주세요">
+  </label>
+
+  <label>정렬 기준
+    <select id="record-sort"
+      style="display: block; margin-top: 6px; padding: 10px; border: 1px solid #adc8d8; border-radius: 8px; background: #fffdfa; color: inherit; font: inherit;">
+      <option value="newest">날짜별 · 최신순</option>
+      <option value="oldest">날짜별 · 오래된순</option>
+      <option value="name">이름별 · 가나다순</option>
+    </select>
+  </label>
+</div>
+
 <div class="table-wrap">
-  <table aria-label="저장한 상담기록">
+  <table aria-label="저장한 상담기록" style="min-width: 760px;">
     <thead>
       <tr>
         <th scope="col">상담일</th>
         <th scope="col">이름</th>
+        <th scope="col">과정명</th>
+        <th scope="col">전화번호</th>
         <th scope="col">상담내용</th>
         <th scope="col">인쇄</th>
       </tr>
@@ -153,22 +177,57 @@ function printPerson(name) {
     const note = document.createElement("p");
     note.textContent = record.note;
 
-    area.append(date, note);
+area.append(date);
+
+if (record.course || record.phone) {
+  const details = document.createElement("p");
+  details.textContent = [
+    record.course && `과정명 ${record.course}`,
+    record.phone && `전화번호 ${record.phone}`
+  ].filter(Boolean).join(" · ");
+  area.append(details);
+}
+
+area.append(note);
   }
 
   window.print();
 }
 function showRecords() {
+const nameSearch = document.querySelector("#name-search");
+const recordSort = document.querySelector("#record-sort");
+
+nameSearch.addEventListener("input", showRecords);
+recordSort.addEventListener("change", showRecords);
+
+function showRecords() {
   list.replaceChildren();
 
-  if (records.length === 0) {
+  const search = nameSearch.value.trim().toLowerCase();
+  const visibleRecords = records.filter((record) =>
+    record.name.toLowerCase().includes(search)
+  );
+
+  visibleRecords.sort((a, b) => {
+    if (recordSort.value === "name") {
+      return a.name.localeCompare(b.name, "ko") || b.date.localeCompare(a.date);
+    }
+    if (recordSort.value === "oldest") {
+      return a.date.localeCompare(b.date);
+    }
+    return b.date.localeCompare(a.date);
+  });
+
+  if (visibleRecords.length === 0) {
     const cell = list.insertRow().insertCell();
-    cell.colSpan = 4;
-    cell.textContent = "아직 저장한 상담기록이 없어요.";
+    cell.colSpan = 6;
+    cell.textContent = search
+      ? "검색한 이름에 해당하는 기록이 없어요."
+      : "아직 저장한 상담기록이 없어요.";
     return;
   }
 
-  for (const record of records) {
+  for (const record of visibleRecords) {
     const row = list.insertRow();
 
     const date = row.insertCell();
@@ -176,6 +235,8 @@ function showRecords() {
     date.textContent = record.date;
 
     row.insertCell().textContent = record.name;
+    row.insertCell().textContent = record.course || "—";
+    row.insertCell().textContent = record.phone || "—";
 
     const note = row.insertCell();
     note.className = "note";
@@ -188,7 +249,6 @@ function showRecords() {
     row.insertCell().append(printButton);
   }
 }
-
     form.addEventListener("submit", (event) => {
       event.preventDefault();
 
@@ -202,8 +262,9 @@ function showRecords() {
         return;
       }
 
-      const updatedRecords = [{ date, name, note }, ...records];
-
+     const course = fields.get("course").trim();
+const phone = fields.get("phone").trim();
+const updatedRecords = [{ date, name, course, phone, note }, ...records];
       try {
         localStorage.setItem(storageKey, JSON.stringify(updatedRecords));
       } catch {
