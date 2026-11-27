@@ -179,12 +179,12 @@
             <label class="full">상담내용<textarea name="note" rows="4" required></textarea></label>
           </div>
           <button>훈련생 등록</button>
-          <p id="trainee-status" role="status"></p>
-        </form>
+          </form>
+        <p id="trainee-status" role="status"></p>
         <h2>등록한 훈련생</h2>
         <div class="table-wrap">
           <table aria-label="선택한 과정의 훈련생">
-            <thead><tr><th scope="col">이름</th><th scope="col">핸드폰</th><th scope="col">상담내용</th><th scope="col">과정명</th><th scope="col">훈련기간</th></tr></thead>
+            <thead><tr><th scope="col">이름</th><th scope="col">핸드폰</th><th scope="col">상담내용</th><th scope="col">과정명</th><th scope="col">훈련기간</th><th scope="col">삭제</th></tr></thead>
             <tbody id="trainee-rows"></tbody>
           </table>
         </div>
@@ -458,6 +458,30 @@ const updatedRecords = [{ date, name, course, phone, note }, ...records];
       cell.colSpan = columns;
     }
 
+
+    function deleteTrainee(selected, index) {
+      const trainee = selected.trainees[index];
+      if (!window.confirm(`${selected.title} 과정에서 ${trainee.name} 훈련생을 삭제할까요? 삭제한 등록 내역은 복구할 수 없어요.`)) return;
+
+      try {
+        const courses = readCourses();
+        const course = courses.find((entry) => entry.id === selected.id);
+        if (!course || JSON.stringify(course.trainees) !== JSON.stringify(selected.trainees)) {
+          renderCourses();
+          traineeStatus.textContent = "등록 목록이 변경됐어요. 다시 확인해 주세요.";
+          return;
+        }
+        course.trainees.splice(index, 1);
+        localStorage.setItem(lmsKey, JSON.stringify(courses));
+      } catch {
+        traineeStatus.textContent = "훈련생 등록 내역을 삭제할 수 없어요.";
+        return;
+      }
+
+      renderCourses();
+      traineeStatus.textContent = "훈련생 등록 내역을 삭제했어요.";
+    }
+
     function renderCourses() {
       const courseRows = document.querySelector("#course-rows");
       const registrationRows = document.querySelector("#registration-courses");
@@ -509,11 +533,19 @@ const updatedRecords = [{ date, name, course, phone, note }, ...records];
       document.querySelector("#selected-course-title").textContent = selected.title + " 훈련생 등록";
       traineeForm.elements.namedItem("courseTitle").value = selected.title;
       traineeForm.elements.namedItem("period").value = period(selected);
-      for (const trainee of selected.trainees) {
+      for (const [index, trainee] of selected.trainees.entries()) {
         const row = tableRow(traineeRows, [trainee.name, trainee.phone, trainee.note, selected.title, period(selected)]);
         row.cells[2].className = "note";
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "delete-record";
+        button.textContent = "삭제";
+        button.setAttribute("aria-label", trainee.name + " 훈련생 등록 내역 삭제");
+        button.addEventListener("click", () => deleteTrainee(selected, index));
+        row.insertCell().append(button);
       }
-      if (!selected.trainees.length) emptyRow(traineeRows, 5, "아직 등록한 훈련생이 없어요.");
+      if (!selected.trainees.length) emptyRow(traineeRows, 6, "아직 등록한 훈련생이 없어요.");
     }
 
     courseForm.addEventListener("submit", (event) => {
