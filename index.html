@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>상담기록 연습</title>
+  <title>현정이의 연습 LMS</title>
 <style>
   * { box-sizing: border-box; }
 
@@ -94,10 +94,103 @@
     #print-area { display: block; }
     #print-area h2 { break-after: avoid; }
   }
+
+  .site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 26px; }
+  .site-title { color: inherit; font-weight: 800; font-size: 20px; text-decoration: none; }
+  .site-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  .site-nav a { padding: 7px 12px; border-radius: 8px; color: inherit; text-decoration: none; }
+  .site-nav a[aria-current="page"] { background: #d8ecf8; font-weight: 700; }
+  .hero { background: #e8f4fb; border: 1px solid #c7dfea; border-radius: 20px; padding: clamp(24px, 6vw, 62px); }
+  .hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .hero-links a { padding: 10px 16px; background: #fffdfa; border: 1px solid #adc8d8; border-radius: 9px; color: inherit; text-decoration: none; font-weight: 600; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 0 16px; }
+  .full { grid-column: 1 / -1; }
+  [role="status"]:empty { display: none; }
+  tr.selected { background: #e8f4fb !important; }
+  #registration-detail { margin-top: 24px; }
+  #registration-detail h2 { overflow-wrap: anywhere; }
+  input[readonly] { background: #f3f6f7; }
 </style>
 </head>
 <body>
-  <h1>상담기록 연습</h1>
+
+  <header class="site-header">
+    <a class="site-title" href="#home">현정이의 연습 LMS</a>
+    <nav class="site-nav" aria-label="주 메뉴">
+      <a href="#courses">과정목록</a>
+      <a href="#counseling">상담기록</a>
+      <a href="#registrations">과정별 등록인원 관리</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home">
+      <div class="hero">
+        <h1>현정이의 연습 LMS</h1>
+        <div class="hero-links">
+          <a href="#courses">과정목록</a>
+          <a href="#counseling">상담기록</a>
+          <a href="#registrations">과정별 등록인원 관리</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="courses" hidden>
+      <h1>과정목록</h1>
+      <form id="course-form">
+        <div class="fields">
+          <label>연도<input type="number" name="year" min="1900" max="9999" required></label>
+          <label>훈련과정명<input name="title" required></label>
+          <label>훈련 시작일<input type="date" name="start" required></label>
+          <label>훈련 종료일<input type="date" name="end" required></label>
+          <label>정원<input type="number" name="capacity" min="1" required></label>
+          <label>접수인원<input type="number" name="applicants" min="0" value="0" required></label>
+        </div>
+        <button>과정 추가</button>
+        <p id="course-status" role="status"></p>
+      </form>
+      <h2>등록한 과정</h2>
+      <div class="table-wrap">
+        <table aria-label="등록한 훈련과정">
+          <thead><tr><th scope="col">연도</th><th scope="col">훈련과정명</th><th scope="col">훈련기간</th><th scope="col">정원</th><th scope="col">접수인원</th></tr></thead>
+          <tbody id="course-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="registrations" hidden>
+      <h1>과정별 등록인원 관리</h1>
+      <div class="table-wrap">
+        <table aria-label="훈련과정별 등록인원">
+          <thead><tr><th scope="col">연도</th><th scope="col">훈련과정명</th><th scope="col">훈련기간</th><th scope="col">정원</th><th scope="col">접수인원</th><th scope="col">등록인원</th><th scope="col">관리</th></tr></thead>
+          <tbody id="registration-courses"></tbody>
+        </table>
+      </div>
+      <section id="registration-detail" hidden>
+        <h2 id="selected-course-title"></h2>
+        <form id="trainee-form">
+          <div class="fields">
+            <label>과정명<input name="courseTitle" readonly></label>
+            <label>훈련기간<input name="period" readonly></label>
+            <label>이름<input name="name" required></label>
+            <label>핸드폰<input type="tel" name="phone" required></label>
+            <label class="full">상담내용<textarea name="note" rows="4" required></textarea></label>
+          </div>
+          <button>훈련생 등록</button>
+          <p id="trainee-status" role="status"></p>
+        </form>
+        <h2>등록한 훈련생</h2>
+        <div class="table-wrap">
+          <table aria-label="선택한 과정의 훈련생">
+            <thead><tr><th scope="col">이름</th><th scope="col">핸드폰</th><th scope="col">상담내용</th><th scope="col">과정명</th><th scope="col">훈련기간</th></tr></thead>
+            <tbody id="trainee-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="counseling" hidden>
+      <h1>상담기록 연습</h1>
   <form id="counseling-form">
     <label>상담일
       <input type="date" name="date" required>
@@ -150,6 +243,8 @@
     <tbody id="records"></tbody>
   </table>
 </div>
+    </section>
+  </main>
 <section id="print-area" aria-label="인쇄용 상담기록"></section>
   <script>
     const form = document.querySelector("#counseling-form");
@@ -193,7 +288,6 @@ area.append(note);
 
   window.print();
 }
-function showRecords() {
 const nameSearch = document.querySelector("#name-search");
 const recordSort = document.querySelector("#record-sort");
 
@@ -279,6 +373,180 @@ const updatedRecords = [{ date, name, course, phone, note }, ...records];
     });
 
     showRecords();
+  </script>
+
+  <script>
+    const homePanels = [...document.querySelectorAll("main > section")];
+    const menuLinks = [...document.querySelectorAll(".site-nav a")];
+
+    function showPage() {
+      const requested = location.hash.slice(1);
+      const current = homePanels.some((panel) => panel.id === requested) ? requested : "home";
+      for (const panel of homePanels) panel.hidden = panel.id !== current;
+      for (const link of menuLinks) {
+        if (link.hash === "#" + current) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+    }
+
+    window.addEventListener("hashchange", showPage);
+    showPage();
+
+    const lmsKey = "my-website-lms-courses";
+    const courseForm = document.querySelector("#course-form");
+    const traineeForm = document.querySelector("#trainee-form");
+    const courseStatus = document.querySelector("#course-status");
+    const traineeStatus = document.querySelector("#trainee-status");
+    const detail = document.querySelector("#registration-detail");
+    let selectedId = null;
+
+    function readCourses() {
+      const data = JSON.parse(localStorage.getItem(lmsKey) ?? "[]");
+      if (!Array.isArray(data)) throw new Error("Invalid course data");
+      return data;
+    }
+
+    function period(course) {
+      return course.start + " ~ " + course.end;
+    }
+
+    function tableRow(table, values) {
+      const row = table.insertRow();
+      for (const value of values) row.insertCell().textContent = value;
+      return row;
+    }
+
+    function emptyRow(table, columns, message) {
+      const cell = tableRow(table, [message]).cells[0];
+      cell.colSpan = columns;
+    }
+
+    function renderCourses() {
+      const courseRows = document.querySelector("#course-rows");
+      const registrationRows = document.querySelector("#registration-courses");
+      const traineeRows = document.querySelector("#trainee-rows");
+      courseRows.replaceChildren();
+      registrationRows.replaceChildren();
+      traineeRows.replaceChildren();
+
+      let courses;
+      try {
+        courses = readCourses();
+      } catch {
+        const error = "저장한 과정을 불러올 수 없어요.";
+        emptyRow(courseRows, 5, error);
+        emptyRow(registrationRows, 7, error);
+        detail.hidden = true;
+        return;
+      }
+
+      for (const course of courses) {
+        const values = [course.year, course.title, period(course), course.capacity, course.applicants];
+        tableRow(courseRows, values);
+        const row = tableRow(registrationRows, [...values, course.trainees.length]);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "훈련생 관리";
+        button.setAttribute("aria-label", course.title + " 훈련생 관리");
+        button.setAttribute("aria-controls", "registration-detail");
+        button.setAttribute("aria-expanded", String(course.id === selectedId));
+        row.classList.toggle("selected", course.id === selectedId);
+        button.addEventListener("click", () => {
+          selectedId = course.id;
+          traineeForm.reset();
+          traineeStatus.textContent = "";
+          renderCourses();
+          traineeForm.elements.namedItem("name").focus();
+        });
+        row.insertCell().append(button);
+      }
+
+      if (!courses.length) {
+        emptyRow(courseRows, 5, "아직 등록한 과정이 없어요.");
+        emptyRow(registrationRows, 7, "과정목록에서 먼저 과정을 추가해 주세요.");
+      }
+
+      const selected = courses.find((course) => course.id === selectedId);
+      detail.hidden = !selected;
+      if (!selected) return;
+      document.querySelector("#selected-course-title").textContent = selected.title + " 훈련생 등록";
+      traineeForm.elements.namedItem("courseTitle").value = selected.title;
+      traineeForm.elements.namedItem("period").value = period(selected);
+      for (const trainee of selected.trainees) {
+        const row = tableRow(traineeRows, [trainee.name, trainee.phone, trainee.note, selected.title, period(selected)]);
+        row.cells[2].className = "note";
+      }
+      if (!selected.trainees.length) emptyRow(traineeRows, 5, "아직 등록한 훈련생이 없어요.");
+    }
+
+    courseForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const fields = new FormData(courseForm);
+      const title = fields.get("title").trim();
+      const start = fields.get("start");
+      const end = fields.get("end");
+      if (!title || start > end) {
+        courseStatus.textContent = !title ? "훈련과정명을 입력해 주세요." : "종료일은 시작일과 같거나 이후여야 해요.";
+        return;
+      }
+
+      const course = {
+        id: crypto.randomUUID(),
+        year: Number(fields.get("year")),
+        title, start, end,
+        capacity: Number(fields.get("capacity")),
+        applicants: Number(fields.get("applicants")),
+        trainees: []
+      };
+
+      try {
+        localStorage.setItem(lmsKey, JSON.stringify([...readCourses(), course]));
+      } catch {
+        courseStatus.textContent = "과정을 저장할 수 없어요.";
+        return;
+      }
+
+      courseForm.reset();
+      courseStatus.textContent = "과정을 추가했어요.";
+      renderCourses();
+    });
+
+    traineeForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const fields = new FormData(traineeForm);
+      const trainee = {
+        name: fields.get("name").trim(),
+        phone: fields.get("phone").trim(),
+        note: fields.get("note").trim()
+      };
+      if (!trainee.name || !trainee.phone || !trainee.note) {
+        traineeStatus.textContent = "이름, 핸드폰, 상담내용을 모두 입력해 주세요.";
+        return;
+      }
+
+      try {
+        const courses = readCourses();
+        const course = courses.find((entry) => entry.id === selectedId);
+        if (!course) {
+          traineeStatus.textContent = "과정을 다시 선택해 주세요.";
+          return;
+        }
+        course.trainees.push(trainee);
+        localStorage.setItem(lmsKey, JSON.stringify(courses));
+      } catch {
+        traineeStatus.textContent = "훈련생 정보를 저장할 수 없어요.";
+        return;
+      }
+
+      traineeForm.reset();
+      traineeStatus.textContent = "훈련생을 등록했어요.";
+      renderCourses();
+    });
+
+    window.addEventListener("storage", (event) => {
+      if (event.key === lmsKey || event.key === null) renderCourses();
+    });
+    renderCourses();
   </script>
 </body>
 </html>
