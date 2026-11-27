@@ -10,6 +10,14 @@
     input, textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 8px; font: inherit; }
     button { padding: 8px 20px; font: inherit; cursor: pointer; }
     li { margin-bottom: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #print-area { display: none; }
+#print-area p { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media print {
+  body { max-width: none; margin: 0; padding: 0; }
+  body > :not(#print-area) { display: none; }
+  #print-area { display: block; }
+}
   </style>
 </head>
 <body>
@@ -30,7 +38,7 @@
 
   <h2>저장한 기록</h2>
   <ul id="records"></ul>
-
+<section id="print-area" aria-label="인쇄용 상담기록"></section>
   <script>
     const form = document.querySelector("#counseling-form");
     const list = document.querySelector("#records");
@@ -44,13 +52,36 @@
       message.textContent = "기존 기록을 불러올 수 없어요.";
       form.querySelector("button").disabled = true;
     }
+function printPerson(name) {
+  const area = document.querySelector("#print-area");
+  const title = document.createElement("h1");
+  title.textContent = `${name} 상담기록`;
+  area.replaceChildren(title);
 
+  for (const record of records.filter((record) => record.name === name)) {
+    const date = document.createElement("h2");
+    date.textContent = record.date;
+
+    const note = document.createElement("p");
+    note.textContent = record.note;
+
+    area.append(date, note);
+  }
+
+  window.print();
+}
     function showRecords() {
       list.replaceChildren();
 
       for (const record of records) {
         const item = document.createElement("li");
         item.textContent = `${record.date} · ${record.name}\n${record.note}`;
+        const printButton = document.createElement("button");
+printButton.type = "button";
+printButton.textContent = "개인 기록 인쇄";
+printButton.addEventListener("click", () => printPerson(record.name));
+
+item.append(document.createElement("br"), printButton);
         list.append(item);
       }
     }
