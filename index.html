@@ -60,6 +60,8 @@
     font-weight: 600;
   }
 
+  .delete-record { color: #8b3438; background: #fffdfa; border-color: #d7b9b8; }
+
   #message { margin: 8px 0 0; }
   #message:empty { display: none; }
 
@@ -238,6 +240,7 @@
         <th scope="col">전화번호</th>
         <th scope="col">상담내용</th>
         <th scope="col">인쇄</th>
+        <th scope="col">삭제</th>
       </tr>
     </thead>
     <tbody id="records"></tbody>
@@ -294,6 +297,32 @@ const recordSort = document.querySelector("#record-sort");
 nameSearch.addEventListener("input", showRecords);
 recordSort.addEventListener("change", showRecords);
 
+
+function deleteRecord(record) {
+  if (!window.confirm(`${record.date} · ${record.name} 상담기록을 삭제할까요? 삭제한 기록은 복구할 수 없어요.`)) return;
+
+  const updatedRecords = records.filter((entry) => entry !== record);
+
+  try {
+    const latest = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+    if (!Array.isArray(latest)) throw new Error("Invalid counseling records");
+    if (JSON.stringify(latest) !== JSON.stringify(records)) {
+      records = latest;
+      showRecords();
+      message.textContent = "다른 탭에서 기록이 변경됐어요. 목록에서 다시 선택해 주세요.";
+      return;
+    }
+    localStorage.setItem(storageKey, JSON.stringify(updatedRecords));
+  } catch {
+    message.textContent = "상담기록을 삭제할 수 없어요.";
+    return;
+  }
+
+  records = updatedRecords;
+  showRecords();
+  message.textContent = "상담기록을 삭제했어요.";
+}
+
 function showRecords() {
   list.replaceChildren();
 
@@ -314,7 +343,7 @@ function showRecords() {
 
   if (visibleRecords.length === 0) {
     const cell = list.insertRow().insertCell();
-    cell.colSpan = 6;
+    cell.colSpan = 7;
     cell.textContent = search
       ? "검색한 이름에 해당하는 기록이 없어요."
       : "아직 저장한 상담기록이 없어요.";
@@ -341,6 +370,14 @@ function showRecords() {
     printButton.textContent = "개인 기록 인쇄";
     printButton.addEventListener("click", () => printPerson(record.name));
     row.insertCell().append(printButton);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-record";
+    deleteButton.textContent = "삭제";
+    deleteButton.setAttribute("aria-label", record.date + " " + record.name + " 상담기록 삭제");
+    deleteButton.addEventListener("click", () => deleteRecord(record));
+    row.insertCell().append(deleteButton);
   }
 }
     form.addEventListener("submit", (event) => {
