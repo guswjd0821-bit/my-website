@@ -6,112 +6,72 @@
   <title>현정이의 연습 LMS</title>
 <style>
   * { box-sizing: border-box; }
-
-  body {
-    max-width: 920px;
-    margin: 40px auto;
-    padding: 0 20px;
-    background: #f5eee3;
-    color: #223b4a;
-    font: 16px/1.6 system-ui, sans-serif;
+  :root {
+    --ink: #172e43;
+    --muted: #53697a;
+    --blue: #245c7a;
+    --line: #d8e2e8;
+    --surface: #fffefa;
+    --shadow: 0 12px 32px #263c4e0d;
   }
-
-  h1 { margin: 0 0 18px; }
-  h2 { margin: 28px 0 12px; font-size: 20px; }
-
-  form {
-    padding: 24px;
-    background: #e8f4fb;
-    border: 1px solid #c7dfea;
-    border-radius: 16px;
-  }
-
-  label { display: block; margin-bottom: 16px; font-weight: 600; }
-
-  input, textarea {
-    display: block;
-    width: 100%;
-    margin-top: 6px;
-    padding: 10px 12px;
-    border: 1px solid #adc8d8;
-    border-radius: 8px;
-    background: #fffdfa;
-    color: inherit;
-    font: inherit;
-  }
-
+  body { max-width: 1200px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 52px) 56px; background: #f5f0e7; color: var(--ink); font: 15px/1.6 system-ui, sans-serif; }
+  h1, h2 { letter-spacing: -.035em; line-height: 1.24; }
+  h1 { margin: 0 0 22px; font-size: clamp(29px, 4vw, 42px); }
+  h2 { margin: 32px 0 12px; font-size: 20px; }
+  .site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 30px; padding: 11px 16px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }
+  .site-title { color: inherit; font-size: 17px; font-weight: 800; text-decoration: none; }
+  .site-nav, .hero-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .site-nav a, .hero-links a { border-radius: 8px; color: inherit; text-decoration: none; }
+  .site-nav a { padding: 7px 11px; color: var(--muted); font-size: 14px; }
+  .site-nav a:hover, .site-nav a[aria-current="page"] { background: #e4f1f8; color: var(--ink); }
+  .site-nav a[aria-current="page"] { font-weight: 750; }
+  .hero { padding: clamp(27px, 6vw, 66px); border: 1px solid #c8dce7; border-radius: 21px; background: linear-gradient(120deg, #d5ebf7, #edf5f7 65%, #f3ebdc); box-shadow: var(--shadow); }
+  .hero h1 { max-width: 18ch; margin-bottom: 10px; font-size: clamp(34px, 6vw, 61px); }
+  .hero p { margin: 0 0 24px; color: var(--muted); }
+  .hero-links a { padding: 9px 13px; border: 1px solid #b9cedb; background: #fffefa; font-weight: 650; }
+  .hero-links a:hover { background: #f0f8fc; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 12px; margin: 16px 0 0; }
+  .metrics div { padding: 15px 19px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); }
+  .metrics dt { color: var(--muted); font-size: 13px; }
+  .metrics dd { margin: 4px 0 0; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  form { padding: clamp(16px, 4vw, 28px); border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); column-gap: 15px; }
+  .full, #counseling-form > label:has(textarea) { grid-column: 1 / -1; }
+  #counseling-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); column-gap: 15px; }
+  #counseling-form > button { justify-self: start; }
+  label { display: block; margin-bottom: 15px; font-size: 14px; font-weight: 650; }
+  input, textarea, select { display: block; width: 100%; margin-top: 5px; padding: 9px 11px; border: 1px solid #b9cbd7; border-radius: 8px; background: #fff; color: inherit; font: inherit; }
+  input[readonly] { background: #eef4f7; }
   textarea { resize: vertical; }
-
-  button {
-    padding: 8px 14px;
-    border: 1px solid #adc8d8;
-    border-radius: 8px;
-    background: #e8f4fb;
-    color: #23465a;
-    font: inherit;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  form button {
-    background: #2c617e;
-    border-color: #2c617e;
-    color: white;
-    font-weight: 600;
-  }
-
-  .delete-record { color: #8b3438; background: #fffdfa; border-color: #d7b9b8; }
-
-  #message { margin: 8px 0 0; }
-  #message:empty { display: none; }
-
-  .table-wrap {
-    overflow-x: auto;
-    border: 1px solid #ddd3c4;
-    border-radius: 14px;
-    background: #fffdfa;
-  }
-
+  button { padding: 7px 12px; border: 1px solid #bad0de; border-radius: 8px; background: #edf5fa; color: #234d68; font: inherit; font-weight: 650; cursor: pointer; white-space: nowrap; }
+  button:hover { background: #dfedf6; }
+  form button { background: var(--blue); border-color: var(--blue); color: white; }
+  form button:hover { background: #194a65; }
+  .delete-record { color: #893c42; background: #fffaf8; border-color: #dfc8c5; }
+  .delete-record:hover { background: #fbecea; }
+  :focus-visible { outline: 2px solid #226a93; outline-offset: 3px; }
+  [role="status"] { color: var(--blue); }
+  [role="status"]:empty { display: none; }
+  #message { grid-column: 1 / -1; margin: 8px 0 0; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); }
   table { width: 100%; min-width: 540px; border-collapse: collapse; }
-
-  th, td {
-    padding: 12px 14px;
-    border-bottom: 1px solid #e9e0d3;
-    text-align: left;
-    vertical-align: top;
-  }
-
-  th { background: #deedf7; white-space: nowrap; }
-  tbody tr:nth-child(even) { background: #faf4eb; }
+  th, td { padding: 12px 15px; border-bottom: 1px solid #e6e9e8; text-align: left; vertical-align: middle; }
+  th { background: #e7f1f7; color: #344f63; font-size: 13px; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #faf7f1; }
+  tbody tr:hover, tbody tr.selected { background: #edf5fa; }
   tbody tr:last-child td { border-bottom: 0; }
-  .date { white-space: nowrap; }
+  .date { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .note { white-space: pre-wrap; overflow-wrap: anywhere; }
-
+  #registration-detail { margin-top: 24px; }
+  #registration-detail h2 { overflow-wrap: anywhere; }
   #print-area { display: none; }
   #print-area p { white-space: pre-wrap; overflow-wrap: anywhere; }
-
   @media print {
     body { max-width: none; margin: 0; padding: 0; background: white; color: black; }
     body > :not(#print-area) { display: none; }
     #print-area { display: block; }
     #print-area h2 { break-after: avoid; }
   }
-
-  .site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 26px; }
-  .site-title { color: inherit; font-weight: 800; font-size: 20px; text-decoration: none; }
-  .site-nav { display: flex; flex-wrap: wrap; gap: 6px; }
-  .site-nav a { padding: 7px 12px; border-radius: 8px; color: inherit; text-decoration: none; }
-  .site-nav a[aria-current="page"] { background: #d8ecf8; font-weight: 700; }
-  .hero { background: #e8f4fb; border: 1px solid #c7dfea; border-radius: 20px; padding: clamp(24px, 6vw, 62px); }
-  .hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-  .hero-links a { padding: 10px 16px; background: #fffdfa; border: 1px solid #adc8d8; border-radius: 9px; color: inherit; text-decoration: none; font-weight: 600; }
-  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 0 16px; }
-  .full { grid-column: 1 / -1; }
-  [role="status"]:empty { display: none; }
-  tr.selected { background: #e8f4fb !important; }
-  #registration-detail { margin-top: 24px; }
-  #registration-detail h2 { overflow-wrap: anywhere; }
-  input[readonly] { background: #f3f6f7; }
 </style>
 </head>
 <body>
@@ -129,12 +89,18 @@
     <section id="home">
       <div class="hero">
         <h1>현정이의 연습 LMS</h1>
+        <p>훈련과정, 상담기록, 등록인원을 한곳에서 관리해요.</p>
         <div class="hero-links">
           <a href="#courses">과정목록</a>
           <a href="#counseling">상담기록</a>
           <a href="#registrations">과정별 등록인원 관리</a>
         </div>
       </div>
+      <dl class="metrics" aria-label="운영 현황">
+        <div><dt>등록 과정</dt><dd id="home-course-total">—</dd></div>
+        <div><dt>접수인원 합계</dt><dd id="home-applicant-total">—</dd></div>
+        <div><dt>등록인원 합계</dt><dd id="home-trainee-total">—</dd></div>
+      </dl>
     </section>
 
     <section id="courses" hidden>
@@ -482,6 +448,17 @@ const updatedRecords = [{ date, name, course, phone, note }, ...records];
       traineeStatus.textContent = "훈련생 등록 내역을 삭제했어요.";
     }
 
+    function updateHomeTotals(courses) {
+      const totals = {
+        "#home-course-total": courses?.length,
+        "#home-applicant-total": courses?.reduce((sum, course) => sum + Number(course.applicants), 0),
+        "#home-trainee-total": courses?.reduce((sum, course) => sum + course.trainees.length, 0)
+      };
+      for (const [selector, value] of Object.entries(totals)) {
+        document.querySelector(selector).textContent = value?.toLocaleString("ko-KR") ?? "—";
+      }
+    }
+
     function renderCourses() {
       const courseRows = document.querySelector("#course-rows");
       const registrationRows = document.querySelector("#registration-courses");
@@ -494,6 +471,7 @@ const updatedRecords = [{ date, name, course, phone, note }, ...records];
       try {
         courses = readCourses();
       } catch {
+        updateHomeTotals(null);
         const error = "저장한 과정을 불러올 수 없어요.";
         emptyRow(courseRows, 5, error);
         emptyRow(registrationRows, 7, error);
@@ -501,6 +479,7 @@ const updatedRecords = [{ date, name, course, phone, note }, ...records];
         return;
       }
 
+      updateHomeTotals(courses);
       for (const course of courses) {
         const values = [course.year, course.title, period(course), course.capacity, course.applicants];
         tableRow(courseRows, values);
